@@ -5,8 +5,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import repository.IUserRepo;
 
-import java.io.*;
-
 public class AuthService {
     private static final Logger logger = LoggerFactory.getLogger(AuthService.class);
 
@@ -17,7 +15,7 @@ public class AuthService {
     }
 
     public User login(String login, String password) {
-        User currentUser = userRepo.getUser(login);
+        User currentUser = userRepo.getUserByLogin(login);
 
         if (currentUser == null) {
             throw new IncorrectLoginException("Incorrect login!");
@@ -37,8 +35,8 @@ public class AuthService {
         }
 
         User newUser = new User(email, login, password);
-        if (userRepo.getUser(login) != null) {
-            throw new UsedLoginException("Login is already used!");
+        if (userRepo.getUserByLogin(login) != null) {
+            throw new LoginAlreadyTakenException("Login is already used!");
         }
 
         userRepo.addUser(newUser);

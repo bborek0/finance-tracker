@@ -3,28 +3,36 @@ package model;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.Serial;
+import java.io.Serializable;
 import java.time.LocalDate;
 
-public class Expense {
+public class Expense implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 42L;
+
     private static final Logger logger = LoggerFactory.getLogger(Expense.class);
 
+    private String userId;
     private LocalDate transactionDate;
     private double value;
     private String category;
     private String description;
 
-    public Expense(LocalDate transactionDate, double value, String category, String description) {
+    public Expense(LocalDate transactionDate, double value, String category, String description, String userId) {
         this.transactionDate = transactionDate;
         this.value = value;
         this.category = category;
         this.description = description;
+        this.userId = userId;
     }
 
-    public Expense(double value, String category, String description) {
+    public Expense(double value, String category, String description, String userId) {
         transactionDate = LocalDate.now();
         this.value = value;
         this.category = category;
         this.description = description;
+        this.userId = userId;
     }
 
     public LocalDate getTransactionDate() {
@@ -57,5 +65,9 @@ public class Expense {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public String getUserId() {
+        return userId;
     }
 }

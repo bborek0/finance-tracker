@@ -5,24 +5,24 @@ import org.slf4j.LoggerFactory;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.UUID;
 
 public class User implements Serializable {
     @Serial
     private static final long serialVersionUID = 42L;
 
     private static final Logger logger = LoggerFactory.getLogger(User.class);
-    private String email;
-    private String username;
-    private String password;
-    private List<Expense> expenses;
 
-    public User(String email, String username, String password) {
+    private final String id;
+    private String email;
+    private String login;
+    private String password;
+
+    public User(String email, String login, String password) {
         this.email = email;
-        this.username = username;
+        this.login = login;
         this.password = password;
-        expenses = new ArrayList<>();
+        id = UUID.randomUUID().toString();
     }
 
     public String getEmail() {
@@ -33,12 +33,12 @@ public class User implements Serializable {
         this.email = email;
     }
 
-    public String getUsername() {
-        return username;
+    public String getLogin() {
+        return login;
     }
 
-    public void setUsername(String username) {
-        this.username = username;
+    public void setLogin(String login) {
+        this.login = login;
     }
 
     public String getPassword() {
@@ -49,15 +49,7 @@ public class User implements Serializable {
         this.password = password;
     }
 
-    public List<Expense> getExpenses() {
-        return expenses;
-    }
-
-    public void addExpense (Expense exp) {
-        this.expenses.add(exp);
-    }
-
-    public void setExpenses(List<Expense> expenses) {
-        this.expenses = expenses;
+    public String getId() {
+        return id;
     }
 }

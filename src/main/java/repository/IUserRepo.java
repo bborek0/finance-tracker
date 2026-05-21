@@ -5,6 +5,7 @@ import model.User;
 import java.util.Map;
 
 public interface IUserRepo {
-    User getUser(String username);
+    User getUserByLogin(String login);
+    User getUserById(String userId);
     void addUser(User user);
 }
