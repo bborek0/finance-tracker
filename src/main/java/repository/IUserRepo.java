@@ -1,11 +1,11 @@
 package repository;
 
-import model.User;
+import model.Expense;
 
-import java.util.Map;
+import java.util.List;
 
 public interface IUserRepo {
-    User getUserByLogin(String login);
-    User getUserById(String userId);
-    void addUser(User user);
+    List<Expense> getExpenses(String userId);
+    void saveExpenses(String userId, List<Expense> expenses);
+    void deleteExpenses(String userId);
 }

@@ -9,7 +9,11 @@ import java.time.LocalDate;
 
 public class FinanceService {
     private static final Logger logger = LoggerFactory.getLogger(FinanceService.class);
-    private final ExpenseRepository
+    private final ExpenseRepository expRepo;
+
+    public FinanceService(ExpenseRepository expRepo) {
+        this.expRepo = expRepo;
+    }
     public void addExpense(LocalDate transactionDate, double value, String category, String description, String userId) {
         Expense newExp;
         if (transactionDate == null) {

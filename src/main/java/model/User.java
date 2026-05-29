@@ -7,48 +7,35 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.util.UUID;
 
-public class User implements Serializable {
+public class User implements IUser {
     @Serial
     private static final long serialVersionUID = 42L;
 
     private static final Logger logger = LoggerFactory.getLogger(User.class);
 
     private final String id;
-    private String email;
-    private String login;
-    private String password;
+    private String username;
 
-    public User(String email, String login, String password) {
-        this.email = email;
-        this.login = login;
-        this.password = password;
+    public User(String login) {
+        this.username = login;
         id = UUID.randomUUID().toString();
     }
 
-    public String getEmail() {
-        return email;
+    public User(String login, String id) {
+        this.username = login;
+        this.id = id;
     }
 
-    public void setEmail(String email) {
-        this.email = email;
+    @Override
+    public String getUsername() {
+        return username;
     }
 
-    public String getLogin() {
-        return login;
+    public void setUsername(String username) {
+        this.username = username;
     }
 
-    public void setLogin(String login) {
-        this.login = login;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
-    }
-
+    @Override
     public String getId() {
         return id;
     }

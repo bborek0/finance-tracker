@@ -4,34 +4,52 @@ import model.Expense;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.List;
 
-public class ExpenseRepository {
+public class ExpenseRepository implements IUserRepo {
     private static final Logger logger = LoggerFactory.getLogger(ExpenseRepository.class);
     private static final Path basicPath = Paths.get("data", "expenses");
-    private final IUserRepo userRepo;
 
-    public ExpenseRepository(IUserRepo userRepo) {
-        this.userRepo = userRepo;
-    }
-
+    @Override
     public List<Expense> getExpenses(String userId) {
-
+        if (!expensesExist(userId)) {
+            return new ArrayList<>();
+        }
+        return loadExpenses(userId);
     }
 
-    public void saveExpenses(String userId) {
-
+    @Override
+    public void saveExpenses(String userId, List<Expense> expenses) {
+        try (ObjectOutputStream oos = new ObjectOutputStream(Files.newOutputStream(getUserExpensesPath(userId)))) {
+            oos.writeObject(expenses);
+        }
+        catch (FileNotFoundException e) {
+            logger.error("File not found while saving expenses:\n{}",e.getMessage());
+        }
+        catch (IOException e) {
+            logger.error("IO Exception while saving expenses:\n{}",e.getMessage());
+        }
     }
 
+    @Override
     public void deleteExpenses(String userId) {
-
+        //logika usuwania
     }
 
-    private void loadExpenses(String userId) {
-
+    private List<Expense> loadExpenses(String userId) {
+        try (ObjectInputStream ois = new ObjectInputStream(Files.newInputStream(getUserExpensesPath(userId)))) {
+            List<Expense> expenses = (ArrayList<Expense>) ois.readObject();
+            return expenses;
+        }
+        catch (ClassNotFoundException | IOException e) {
+            logger.error("Error:\n{}",e.getMessage());
+            return new ArrayList<>();
+        }
     }
 
     private boolean expensesExist(String userId) {
@@ -39,7 +57,7 @@ public class ExpenseRepository {
     }
 
     private Path getUserExpensesPath(String userId) {
-        return basicPath.resolve("expenses_" + userRepo.getUserById(userId).getLogin());
+        return basicPath.resolve("expenses_" + userId);
     }
 
 }
