@@ -1,15 +1,17 @@
 import model.User;
-import repository.ExpenseRepository;
+import repository.PostgresExpenseRepository;
 import service.FinanceService;
 import ui.ConsoleUI;
 
 import java.util.Scanner;
+import java.util.UUID;
+
 //bborek, test-id-bborek-0407
 public class Main {
     public static void main(String[] args) {
         try (Scanner scanner = new Scanner(System.in)){
-            User currentUser = new User("bborek", "test-id-bborek-0407");
-            ExpenseRepository expenseRepository = new ExpenseRepository();
+            User currentUser = new User("bborek", UUID.fromString("42f43c65-1af9-4291-bcac-ddf0673f1c2e"));
+            PostgresExpenseRepository expenseRepository = new PostgresExpenseRepository();
             FinanceService financeService = new FinanceService(expenseRepository);
             ConsoleUI ui= new ConsoleUI(scanner, currentUser, financeService);
             ui.start();
@@ -18,5 +20,4 @@ public class Main {
 }
 
 // przyszlosciowo expense repository trzyma cala tabele wydatkow (service musi sprawdzac czy ktos nie chce czyjegos wydaktu usunac)
-// expense repository polaczyc z baza danych
 // console ui na swing / http

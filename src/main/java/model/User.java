@@ -1,27 +1,20 @@
 package model;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import java.io.Serial;
-import java.io.Serializable;
 import java.util.UUID;
 
-public class User implements IUser {
-    private final String id;
+public class User {
+    private final UUID id;
     private String username;
 
     public User(String login) {
         this.username = login;
-        id = UUID.randomUUID().toString();
+        id = UUID.randomUUID();
     }
 
-    public User(String login, String id) {
+    public User(String login, UUID id) {
         this.username = login;
         this.id = id;
     }
 
-    @Override
     public String getUsername() {
         return username;
     }
@@ -30,8 +23,7 @@ public class User implements IUser {
         this.username = username;
     }
 
-    @Override
-    public String getId() {
+    public UUID getId() {
         return id;
     }
 }

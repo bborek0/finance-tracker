@@ -12,29 +12,38 @@ public class Expense implements Serializable {
     @Serial
     private static final long serialVersionUID = 42L;
 
-    private final String id;
-    private String userId;
+    private final UUID id;
+    private UUID userId;
     private LocalDate transactionDate;
     private double value;
     private String category;
     private String description;
 
-    public Expense(LocalDate transactionDate, double value, String category, String description, String userId) {
+    public Expense(LocalDate transactionDate, double value, String category, String description, UUID userId) {
         this.transactionDate = transactionDate;
         this.value = value;
         this.category = category;
         this.description = description;
         this.userId = userId;
-        id = UUID.randomUUID().toString();
+        id = UUID.randomUUID();
     }
 
-    public Expense(double value, String category, String description, String userId) {
+    public Expense(UUID id, LocalDate transactionDate, double value, String category, String description, UUID userId) {
+        this.transactionDate = transactionDate;
+        this.value = value;
+        this.category = category;
+        this.description = description;
+        this.userId = userId;
+        this.id = id;
+    }
+
+    public Expense(double value, String category, String description, UUID userId) {
         transactionDate = LocalDate.now();
         this.value = value;
         this.category = category;
         this.description = description;
         this.userId = userId;
-        id = UUID.randomUUID().toString();
+        id = UUID.randomUUID();
     }
 
     public LocalDate getTransactionDate() {
@@ -69,7 +78,11 @@ public class Expense implements Serializable {
         this.description = description;
     }
 
-    public String getId() {
+    public UUID getId() {
         return id;
+    }
+
+    public UUID getUserId() {
+        return userId;
     }
 }

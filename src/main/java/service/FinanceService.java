@@ -1,13 +1,16 @@
 package service;
 
 import model.Expense;
-import model.IUser;
+import model.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import repository.IExpRepo;
 
+import java.io.IOException;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 public class FinanceService {
     private static final Logger logger = LoggerFactory.getLogger(FinanceService.class);
@@ -16,51 +19,73 @@ public class FinanceService {
     public FinanceService(IExpRepo expRepo) {
         this.expRepo = expRepo;
     }
-    public void addExpense(LocalDate transactionDate, double value, String category, String description, IUser user) {
-        Expense newExp;
-        if (transactionDate == null) {
-            newExp = new Expense(value, category, description, user.getId());
+
+    public void addExpense(LocalDate transactionDate, double value, String category, String description, User user) {
+        Expense newExp = (transactionDate == null)
+                ? new Expense(value, category, description, user.getId())
+                : new Expense(transactionDate, value, category, description, user.getId());
+
+        try {
+            expRepo.saveExpense(user.getId(), newExp);
+
+            logger.info("User '{}' successfully added new expense: {} zł in category '{}'.",
+                    user.getUsername(), value, category);
+
+        } catch (RuntimeException e) {
+            logger.error("Failed to add expense for user '{}' due to repository error.", user.getUsername(), e);
+            throw new RuntimeException("Could not save the expense. Please try again later.", e);
         }
-        else {
-            newExp = new Expense(transactionDate, value, category, description, user.getId());
+    }
+
+        public void removeExpenses(List<UUID> expensesIds, User user) {
+        try {
+            if (expensesIds == null || expensesIds.isEmpty()) {
+                return;
+            }
+
+            List<Expense> expenses = expRepo.getExpenses(user.getId());
+            List<Expense> toRemove = new ArrayList<>();
+
+            for (UUID expId: expensesIds) {
+                Expense expToRem = expenses.stream()
+                        .filter(expense -> expense.getId().equals(expId))
+                        .findFirst().orElse(null);
+                if (expToRem == null) {
+                    logger.warn("User '{}' tried to delete non-existent expenses.", user.getUsername());
+                    throw new ExpensesNotFoundException("Could not remove expenses that don't exist!");
+                }
+                toRemove.add(expToRem);
+            }
+
+            expRepo.deleteExpenses(toRemove);
+
+            logger.info("User '{}' successfully deleted {} expenses.", user.getUsername(), toRemove.size());
+
+        } catch (RuntimeException e) {
+            logger.error("Failed to delete expenses for user '{}' due to repository error.", user.getUsername(), e);
+            throw new RuntimeException("Could not delete the expense. Please try again later.", e);
         }
-
-        List<Expense> expenses = expRepo.getExpenses(user.getId());
-        expenses.add(newExp);
-        expRepo.saveExpenses(user.getId(), expenses);
-
-        logger.info("User {} added new expense.",user.getUsername());
     }
 
-    public void removeExpense(String expenseId, IUser user) {
-        List<Expense> expenses = expRepo.getExpenses(user.getId());
-        Expense toRemove = expenses.stream().filter(expense -> expense.getId().equals(expenseId)).findFirst().orElse(null);
-        if (toRemove == null) {
-            throw new ExpenseNotFoundException("Expense with id: " + expenseId + " not found!");
+    public List<Expense> getExpenses(User user) {
+        try {
+            return expRepo.getExpenses(user.getId());
+        } catch (RuntimeException e) {
+            logger.error("Failed to get expenses for user '{}'.", user.getUsername(), e);
+            return new ArrayList<>();
         }
-        expenses.remove(toRemove);
-        expRepo.saveExpenses(user.getId(), expenses);
-
-        logger.info("User {} deleted an expense with id: {}.", user.getUsername(), expenseId);
     }
 
-    public List<Expense> getExpenses(IUser user) {
-        return expRepo.getExpenses(user.getId());
+    public double getSumOfExpenses(User user) {
+        return getExpenses(user).stream()
+                .mapToDouble(Expense::getValue)
+                .sum();
     }
 
-    public double getSumOfExpenses(IUser user) {
-        List<Expense> expenses = expRepo.getExpenses(user.getId());
-        double sum = expenses.stream().mapToDouble(Expense::getValue).sum();
-
-        return sum;
+    public double getMaxExpense(User user) {
+        return getExpenses(user).stream()
+                .mapToDouble(Expense::getValue)
+                .max()
+                .orElse(0.0);
     }
-
-    public double getMaxExpense(IUser user) {
-        List<Expense> expenses = expRepo.getExpenses(user.getId());
-        double max = expenses.stream().mapToDouble(Expense::getValue).max().orElse(0.0);
-
-        return max;
-    }
-
-
 }

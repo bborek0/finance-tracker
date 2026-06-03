@@ -1,36 +1,102 @@
 package ui;
 
+import model.Expense;
 import model.IUser;
 import model.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import service.FinanceService;
 
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Scanner;
 
 public class ConsoleUI {
     private static final Logger logger = LoggerFactory.getLogger(ConsoleUI.class);
     private final Scanner sc;
-    private IUser user;
+    private User currentUser;
     private FinanceService financeService;
 
-    public ConsoleUI(IUser user, Scanner sc, FinanceService financeService) {
+    public ConsoleUI(Scanner sc, User user, FinanceService financeService) {
         this.sc = sc;
+        this.financeService = financeService;
+        this.currentUser = user;
     }
 
     public void start() {
+        logger.info("Start of program. Currently logged in user - Username: {}, ID: {}.",currentUser.getUsername(), currentUser.getId());
         boolean EXIT_PROGRAM = false;
         while (!EXIT_PROGRAM) {
-            System.out.println("Choose option: 1 - Show expenses\n2 - Show max expense\n3 - Show sum of expenses\n" +
-                    "4 - Add new Expense\n0 - Close");
+            System.out.println("Choose option:\n1 - Show expenses\n2 - Show max expense\n3 - Show sum of expenses\n" +
+                    "4 - Add new expense\n5 - Delete an expense\n0 - Close");
             int input = sc.nextInt();
             switch (input) {
                 case 0 -> {
-                    logger.info("Użytkownik kończy działanie programu");
+                    EXIT_PROGRAM = true;
+                    logger.info("User ends the program.");
+
+                }
+                case 1 -> {
+                    logger.info("User chose option 1");
+                    showExpenses();
+                }
+                case 2 -> {
+                    logger.info("User chose option 2");
+                }
+                case 3 -> {
+                    logger.info("User chose option 3");
+                }
+                case 4 -> {
+                    logger.info("User chose option 4");
+                    addExpenseUI();
+                }
+                case 5 -> {
+                    logger.info("User chose option 5");
+                    addExpenseUI();
                 }
                 default -> System.out.println("Invalid option");
             }
         }
     }
+    private void showExpenses() {
+        List<Expense> expenses = financeService.getExpenses(currentUser);
+        if (expenses == null || expenses.isEmpty()) {
+            System.out.println("\n--- No expenses to show ---\n");
+            return;
+        }
+        String format = " %-4s | %-12s | %10s | %-15s | %-20s | %-36s \n";
 
+        System.out.println("\n" + "=".repeat(110));
+
+        System.out.printf(format, "Nr", "Date", "Value", "Category", "Description", "User ID");
+        System.out.println("-".repeat(110));
+
+        int i = 1;
+        for (Expense expense : expenses) {
+            System.out.printf(format,
+                    i + ".",
+                    expense.getTransactionDate(),
+                    expense.getValue() + " zł",
+                    expense.getCategory(),
+                    expense.getDescription(),
+                    expense.getUserId()
+            );
+            i++;
+        }
+        System.out.println("=".repeat(110) + "\n");
+    }
+
+    private void showMaxExpense() {}
+    private void showSumOfExpenses() {}
+
+    private void addExpenseUI() {
+        System.out.println("Enter the value: ");
+        double value = sc.nextDouble();
+        sc.nextLine();
+        System.out.println("Enter the category: ");
+        String category = sc.nextLine();
+        System.out.println("Enter the description: ");
+        String description = sc.nextLine();
+        financeService.addExpense(LocalDate.now(), value, category, description, currentUser);
+    }
 }
