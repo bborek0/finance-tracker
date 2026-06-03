@@ -11,7 +11,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ExpenseRepository implements IUserRepo {
+public class ExpenseRepository implements IExpRepo {
     private static final Logger logger = LoggerFactory.getLogger(ExpenseRepository.class);
     private static final Path basicPath = Paths.get("data", "expenses");
 
@@ -38,7 +38,9 @@ public class ExpenseRepository implements IUserRepo {
 
     @Override
     public void deleteExpenses(String userId) {
-        //logika usuwania
+        List<Expense> emptyList = new ArrayList<>();
+
+        saveExpenses(userId, emptyList);
     }
 
     private List<Expense> loadExpenses(String userId) {

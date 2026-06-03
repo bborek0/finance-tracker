@@ -8,11 +8,6 @@ import java.io.Serializable;
 import java.util.UUID;
 
 public class User implements IUser {
-    @Serial
-    private static final long serialVersionUID = 42L;
-
-    private static final Logger logger = LoggerFactory.getLogger(User.class);
-
     private final String id;
     private String username;
 

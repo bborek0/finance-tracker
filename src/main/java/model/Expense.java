@@ -6,13 +6,13 @@ import org.slf4j.LoggerFactory;
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDate;
+import java.util.UUID;
 
 public class Expense implements Serializable {
     @Serial
     private static final long serialVersionUID = 42L;
 
-    private static final Logger logger = LoggerFactory.getLogger(Expense.class);
-
+    private final String id;
     private String userId;
     private LocalDate transactionDate;
     private double value;
@@ -25,6 +25,7 @@ public class Expense implements Serializable {
         this.category = category;
         this.description = description;
         this.userId = userId;
+        id = UUID.randomUUID().toString();
     }
 
     public Expense(double value, String category, String description, String userId) {
@@ -33,6 +34,7 @@ public class Expense implements Serializable {
         this.category = category;
         this.description = description;
         this.userId = userId;
+        id = UUID.randomUUID().toString();
     }
 
     public LocalDate getTransactionDate() {
@@ -67,7 +69,7 @@ public class Expense implements Serializable {
         this.description = description;
     }
 
-    public String getUserId() {
-        return userId;
+    public String getId() {
+        return id;
     }
 }
