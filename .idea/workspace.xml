@@ -4,7 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="6fd78878-16cc-411f-9ace-c53a2618e5cc" name="Changes" comment="" />
+    <list default="true" id="6fd78878-16cc-411f-9ace-c53a2618e5cc" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -101,7 +103,8 @@
       <workItem from="1778241479521" duration="1284000" />
       <workItem from="1778415353641" duration="5000" />
       <workItem from="1780516580386" duration="2249000" />
-      <workItem from="1780528760410" duration="308000" />
+      <workItem from="1780528760410" duration="580000" />
+      <workItem from="1780564996257" duration="775000" />
     </task>
     <servers />
   </component>
