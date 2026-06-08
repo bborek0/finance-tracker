@@ -1,7 +1,6 @@
 package ui;
 
 import model.Expense;
-import model.IUser;
 import model.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,6 +29,7 @@ public class ConsoleUI {
             System.out.println("Choose option:\n1 - Show expenses\n2 - Show max expense\n3 - Show sum of expenses\n" +
                     "4 - Add new expense\n5 - Delete an expense\n0 - Close");
             int input = sc.nextInt();
+            sc.nextLine();
             switch (input) {
                 case 0 -> {
                     EXIT_PROGRAM = true;
@@ -42,9 +42,11 @@ public class ConsoleUI {
                 }
                 case 2 -> {
                     logger.info("User chose option 2");
+                    showMaxExpense();
                 }
                 case 3 -> {
                     logger.info("User chose option 3");
+                    showSumOfExpenses();
                 }
                 case 4 -> {
                     logger.info("User chose option 4");
@@ -86,20 +88,24 @@ public class ConsoleUI {
         System.out.println("=".repeat(110) + "\n");
     }
 
-    private void showMaxExpense() {}
-    private void showSumOfExpenses() {}
+    private void showMaxExpense() {
+        double maxExpense = financeService.getMaxExpense(currentUser);
+
+        System.out.println("Max expense for user " + currentUser.getUsername() + ": " + maxExpense);
+    }
+    private void showSumOfExpenses() {
+        double sum = financeService.getSumOfExpenses(currentUser);
+
+        System.out.println("Sum of expenses for user " + currentUser.getUsername() + ": " + sum);
+    }
 
     private void deleteExpenseUI() {
-
-
         System.out.println("\n--- Enter the number of expense to delete ---\n");
         showExpenses();
-
         int index = sc.nextInt();
-
-
+        sc.nextLine();
         List<Expense> expenses = financeService.getExpenses(currentUser);
-        if (index < 0 || index > expenses.size()) {
+        if (index < 1 || index > expenses.size()) {
             System.out.println("Incorrect position. Try again");
             return;
         }

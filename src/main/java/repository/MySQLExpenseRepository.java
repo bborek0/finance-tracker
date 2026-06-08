@@ -95,6 +95,7 @@ public class MySQLExpenseRepository implements IExpRepo {
                     Expense exp = new Expense(id, transactionDate, value, category, description, rowUserId);
                     expenses.add(exp);
                 }
+                logger.info("Successfully loaded expenses from database for user {}", userId);
                 return expenses;
             }
         } catch (SQLException e) {
