@@ -52,7 +52,7 @@ public class ConsoleUI {
                 }
                 case 5 -> {
                     logger.info("User chose option 5");
-                    addExpenseUI();
+                    deleteExpenseUI();
                 }
                 default -> System.out.println("Invalid option");
             }
@@ -88,6 +88,25 @@ public class ConsoleUI {
 
     private void showMaxExpense() {}
     private void showSumOfExpenses() {}
+
+    private void deleteExpenseUI() {
+
+
+        System.out.println("\n--- Enter the number of expense to delete ---\n");
+        showExpenses();
+
+        int index = sc.nextInt();
+
+
+        List<Expense> expenses = financeService.getExpenses(currentUser);
+        if (index < 0 || index > expenses.size()) {
+            System.out.println("Incorrect position. Try again");
+            return;
+        }
+
+        financeService.removeExpenses(List.of(expenses.get(index-1).getId()),currentUser);
+
+    }
 
     private void addExpenseUI() {
         System.out.println("Enter the value: ");
