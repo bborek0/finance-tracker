@@ -9,6 +9,7 @@ import repository.IExpRepo;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -82,10 +83,7 @@ public class FinanceService {
                 .sum();
     }
 
-    public double getMaxExpense(User user) {
-        return getExpenses(user).stream()
-                .mapToDouble(Expense::getValue)
-                .max()
-                .orElse(0.0);
+    public Expense getMaxExpense(User user) {
+        return getExpenses(user).stream().max(Comparator.comparingDouble(Expense::getValue)).orElse(null);
     }
 }

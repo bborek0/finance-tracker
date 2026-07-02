@@ -19,6 +19,3 @@ public class Main {
         }
     }
 }
-
-// przyszlosciowo expense repository trzyma cala tabele wydatkow (service musi sprawdzac czy ktos nie chce czyjegos wydaktu usunac)
-// console ui na swing / http

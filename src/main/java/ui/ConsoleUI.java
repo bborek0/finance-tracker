@@ -89,9 +89,15 @@ public class ConsoleUI {
     }
 
     private void showMaxExpense() {
-        double maxExpense = financeService.getMaxExpense(currentUser);
+        Expense maxExpense = financeService.getMaxExpense(currentUser);
 
-        System.out.println("Max expense for user " + currentUser.getUsername() + ": " + maxExpense);
+        if (maxExpense == null) {
+            System.out.println("There are no max expense - list of expenses is empty");
+            return;
+        }
+
+        System.out.println("Max expense for user " + currentUser.getUsername() + ": " + maxExpense.getValue() + " zł, category: "
+                + maxExpense.getCategory());
     }
     private void showSumOfExpenses() {
         double sum = financeService.getSumOfExpenses(currentUser);
@@ -100,11 +106,17 @@ public class ConsoleUI {
     }
 
     private void deleteExpenseUI() {
+        List<Expense> expenses = financeService.getExpenses(currentUser);
+        if (expenses.isEmpty()) {
+            System.out.println("There are no saved expenses.");
+            return;
+        }
+
         System.out.println("\n--- Enter the number of expense to delete ---\n");
         showExpenses();
         int index = sc.nextInt();
         sc.nextLine();
-        List<Expense> expenses = financeService.getExpenses(currentUser);
+
         if (index < 1 || index > expenses.size()) {
             System.out.println("Incorrect position. Try again");
             return;
@@ -115,13 +127,20 @@ public class ConsoleUI {
     }
 
     private void addExpenseUI() {
-        System.out.println("Enter the value: ");
-        double value = sc.nextDouble();
-        sc.nextLine();
-        System.out.println("Enter the category: ");
-        String category = sc.nextLine();
-        System.out.println("Enter the description: ");
-        String description = sc.nextLine();
-        financeService.addExpense(LocalDate.now(), value, category, description, currentUser);
+        while (true) {
+            System.out.println("Enter the value: ");
+            double value = sc.nextDouble();
+            sc.nextLine();
+            if (value <= 0.0 || value >= Double.MAX_VALUE) {
+                System.out.println("You entered incorret value. Try again.");
+                continue;
+            }
+            System.out.println("Enter the category: ");
+            String category = sc.nextLine();
+            System.out.println("Enter the description: ");
+            String description = sc.nextLine();
+            financeService.addExpense(LocalDate.now(), value, category, description, currentUser);
+            break;
+        }
     }
 }
