@@ -1,16 +1,9 @@
 package model;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import java.io.Serial;
-import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.UUID;
 
-public class Expense implements Serializable {
-    @Serial
-    private static final long serialVersionUID = 42L;
+public class Expense {
 
     private final UUID id;
     private UUID userId;

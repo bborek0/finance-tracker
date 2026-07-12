@@ -1,14 +1,16 @@
 package service;
 
+import exception.ExpenseNotFoundException;
+import exception.InvalidExpenseException;
+import exception.ServiceSecurityException;
 import model.Expense;
 import model.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import repository.IExpRepo;
+import exception.RepositoryException;
 
-import java.io.IOException;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
@@ -22,59 +24,55 @@ public class FinanceService {
     }
 
     public void addExpense(LocalDate transactionDate, double value, String category, String description, User user) {
+        if (value <= 0 || value >= Double.MAX_VALUE) {
+            logger.info("User '{}' tried to add expense with value: {} zł.",user.getUsername(),value);
+            throw new InvalidExpenseException("The value of expense must be positive!");
+        }
+        if (category == null || category.isBlank() || category.length() > 20) {
+            logger.info("User '{}' attempted to use a category that is empty/too long.",user.getUsername());
+            throw new InvalidExpenseException("The category length must be between 1 and 20 characters!");
+        }
+        if (description == null || description.isBlank() || description.length() > 100) {
+            logger.info("User '{}' attempted to use a description that is empty/too long.",user.getUsername());
+            throw new InvalidExpenseException("The description length must be between 1 and 100 characters!");
+        }
+        if (transactionDate != null && transactionDate.isAfter(LocalDate.now())) {
+            logger.info("User '{}' attempted to use a date after today's date.",user.getUsername());
+            throw new InvalidExpenseException("The transaction date cannot be from the future!");
+        }
+
         Expense newExp = (transactionDate == null)
                 ? new Expense(value, category, description, user.getId())
                 : new Expense(transactionDate, value, category, description, user.getId());
 
-        try {
-            expRepo.saveExpense(user.getId(), newExp);
+        expRepo.saveExpense(user.getId(), newExp);
 
-            logger.info("User '{}' successfully added new expense: {} zł in category '{}'.",
-                    user.getUsername(), value, category);
-
-        } catch (RuntimeException e) {
-            logger.error("Failed to add expense for user '{}' due to repository error.", user.getUsername(), e);
-            throw new RuntimeException("Could not save the expense. Please try again later.", e);
-        }
+        logger.info("User '{}' successfully added expense: {} zł.", user.getUsername(), value);
     }
 
-        public void removeExpenses(List<UUID> expensesIds, User user) {
-        try {
-            if (expensesIds == null || expensesIds.isEmpty()) {
-                return;
-            }
+    public void removeExpense(UUID expenseId, User user) {
+        if (expenseId == null) {
+            return;
+        }
+        Expense toRemove = expRepo.findById(expenseId).orElseThrow(() -> new ExpenseNotFoundException("Expense with ID: {} was not found."));
 
-            List<Expense> expenses = expRepo.getExpenses(user.getId());
-            List<Expense> toRemove = new ArrayList<>();
+        if (!toRemove.getUserId().equals(user.getId())) {
+            logger.warn("User '{}' tried to delete an expense, that is not their's!",user.getUsername());
+            throw new ServiceSecurityException("You do not have permission to delete this expense.");
+        }
+        boolean removed = expRepo.deleteExpense(expenseId, user.getId());
 
-            for (UUID expId: expensesIds) {
-                Expense expToRem = expenses.stream()
-                        .filter(expense -> expense.getId().equals(expId))
-                        .findFirst().orElse(null);
-                if (expToRem == null) {
-                    logger.warn("User '{}' tried to delete non-existent expenses.", user.getUsername());
-                    throw new ExpensesNotFoundException("Could not remove expenses that don't exist!");
-                }
-                toRemove.add(expToRem);
-            }
-
-            expRepo.deleteExpenses(toRemove);
-
-            logger.info("User '{}' successfully deleted {} expenses.", user.getUsername(), toRemove.size());
-
-        } catch (RuntimeException e) {
-            logger.error("Failed to delete expenses for user '{}' due to repository error.", user.getUsername(), e);
-            throw new RuntimeException("Could not delete the expense. Please try again later.", e);
+        if (!removed) {
+            logger.error("Data inconsistency: Expense {} disappeared before deletion!", expenseId);
+            throw new RepositoryException("Failed to delete an expense. Please try again later.");
+        }
+        else {
+            logger.info("User '{}' succesfully deleted an expense.",user.getUsername());
         }
     }
 
     public List<Expense> getExpenses(User user) {
-        try {
-            return expRepo.getExpenses(user.getId());
-        } catch (RuntimeException e) {
-            logger.error("Failed to get expenses for user '{}'.", user.getUsername(), e);
-            return new ArrayList<>();
-        }
+        return expRepo.getExpenses(user.getId());
     }
 
     public double getSumOfExpenses(User user) {

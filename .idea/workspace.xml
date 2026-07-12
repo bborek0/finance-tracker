@@ -5,11 +5,21 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="6fd78878-16cc-411f-9ace-c53a2618e5cc" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/src/main/java/exception/ExpenseNotFoundException.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/dataSources.local.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources.local.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/dataSources/data_sources_history.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources/data_sources_history.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/Main.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/Main.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/model/Expense.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/model/Expense.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/repository/IExpRepo.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/repository/IExpRepo.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/repository/MySQLExpenseRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/repository/ExpenseRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/repository/PostgresExpenseRepository.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/service/ExpensesNotFoundException.java" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/service/FinanceService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/service/FinanceService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/service/UnauthorizedExpenseAccessException.java" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/ui/ConsoleUI.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ui/ConsoleUI.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/util/FinanceUtils.java" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -20,8 +30,8 @@
     <option name="RECENT_TEMPLATES">
       <list>
         <option value="Interface" />
-        <option value="Exception" />
         <option value="Class" />
+        <option value="Exception" />
       </list>
     </option>
   </component>
@@ -64,7 +74,7 @@
     &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
     &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
     &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;#1 on serialization-to-database&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;serialization-to-database&quot;,
     &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
     &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
@@ -126,6 +136,18 @@
       <workItem from="1780983110186" duration="741000" />
       <workItem from="1781264102090" duration="286000" />
       <workItem from="1782941997467" duration="52000" />
+      <workItem from="1783005388407" duration="3800000" />
+      <workItem from="1783024445243" duration="1418000" />
+      <workItem from="1783096995974" duration="426000" />
+      <workItem from="1783426955061" duration="5000" />
+      <workItem from="1783594989559" duration="4388000" />
+      <workItem from="1783684453172" duration="4175000" />
+      <workItem from="1783689760653" duration="6148000" />
+      <workItem from="1783718834235" duration="264000" />
+      <workItem from="1783722080756" duration="323000" />
+      <workItem from="1783724516212" duration="403000" />
+      <workItem from="1783763377213" duration="1119000" />
+      <workItem from="1783774474869" duration="1194000" />
     </task>
     <servers />
   </component>
