@@ -20,21 +20,22 @@ public class UserRepository implements IUserRepo {
     public Optional<User> findById(UUID userId) {
         String sqlQuery = "SELECT id, username FROM users WHERE id = ?";
 
-        try (Connection con = DatabaseConnectionManager.getConnection();
-             PreparedStatement pst = con.prepareStatement(sqlQuery)) {
+        try {
+            Connection con = DatabaseConnectionManager.getConnection();
+            try (PreparedStatement pst = con.prepareStatement(sqlQuery)) {
 
-            pst.setString(1, userId.toString());
+                pst.setString(1, userId.toString());
 
-            try (ResultSet rs = pst.executeQuery()) {
-                if (rs.next()) {
-                    String username = rs.getString("username");
+                try (ResultSet rs = pst.executeQuery()) {
+                    if (rs.next()) {
+                        String username = rs.getString("username");
 
-                    logger.debug("Successfully found user by ID: {}", userId);
-                    return Optional.of(new User(username, userId));
+                        logger.debug("Successfully found user by ID: {}", userId);
+                        return Optional.of(new User(username, userId));
+                    }
                 }
             }
-        }
-        catch (SQLException e) {
+        } catch (SQLException e) {
             logger.error("SQL error during fetch operation: {}", e.getMessage(), e);
             throw new RepositoryException("Database error: unable to retrieve data");
         }
@@ -45,39 +46,40 @@ public class UserRepository implements IUserRepo {
     public void saveUser(User user) {
         String sqlQuery = "INSERT INTO users (id, username) VALUES(?,?)";
 
-        try (Connection con = DatabaseConnectionManager.getConnection();
-             PreparedStatement pst = con.prepareStatement(sqlQuery)) {
+        try {
+            Connection con = DatabaseConnectionManager.getConnection();
+            try (PreparedStatement pst = con.prepareStatement(sqlQuery)) {
 
-            pst.setString(1, user.getId().toString());
-            pst.setString(2, user.getUsername());
+                pst.setString(1, user.getId().toString());
+                pst.setString(2, user.getUsername());
 
-            pst.executeUpdate();
-            logger.info("Successfully inserted user {} into database", user.getId());
-        }
-        catch (SQLException e) {
+                pst.executeUpdate();
+                logger.info("Successfully inserted user {} into database", user.getId());
+            }
+        } catch (SQLException e) {
             logger.error("SQL error during database modification: {}", e.getMessage(), e);
             throw new RepositoryException("Database error: unable to modify data");
         }
-
     }
 
     @Override
     public Optional<User> findByUsername(String username) {
         String sqlQuery = "SELECT id, username FROM users WHERE username = ?";
 
-        try (Connection con = DatabaseConnectionManager.getConnection();
-             PreparedStatement pst = con.prepareStatement(sqlQuery)) {
+        try {
+            Connection con = DatabaseConnectionManager.getConnection();
+            try (PreparedStatement pst = con.prepareStatement(sqlQuery)) {
 
-            pst.setString(1, username);
+                pst.setString(1, username);
 
-            try (ResultSet rs = pst.executeQuery()) {
-                if (rs.next()) {
-                    logger.debug("Successfully found user by username: {}", username);
-                    return Optional.of(new User(username, UUID.fromString(rs.getString("id"))));
+                try (ResultSet rs = pst.executeQuery()) {
+                    if (rs.next()) {
+                        logger.debug("Successfully found user by username: {}", username);
+                        return Optional.of(new User(username, UUID.fromString(rs.getString("id"))));
+                    }
                 }
             }
-        }
-        catch (SQLException e) {
+        } catch (SQLException e) {
             logger.error("SQL error during fetch operation: {}", e.getMessage(), e);
             throw new RepositoryException("Database error: unable to retrieve data");
         }

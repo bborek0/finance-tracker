@@ -1,6 +1,5 @@
 package service;
 
-import exception.ServiceException;
 import exception.UserAlreadyExistsException;
 import exception.UserNotFoundException;
 import model.User;

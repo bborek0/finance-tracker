@@ -1,4 +1,3 @@
-import model.User;
 import repository.ExpenseRepository;
 import repository.UserRepository;
 import service.AuthenticationService;
@@ -6,7 +5,6 @@ import service.FinanceService;
 import ui.ConsoleUI;
 
 import java.util.Scanner;
-import java.util.UUID;
 
 //bborek, 42f43c65-1af9-4291-bcac-ddf0673f1c2e
 public class Main {

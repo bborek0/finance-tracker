@@ -11,8 +11,9 @@ import repository.IExpRepo;
 import exception.RepositoryException;
 
 import java.time.LocalDate;
-import java.util.Comparator;
+import java.time.YearMonth;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 public class FinanceService {
@@ -21,6 +22,10 @@ public class FinanceService {
 
     public FinanceService(IExpRepo expRepo) {
         this.expRepo = expRepo;
+    }
+
+    public List<Expense> getExpenses(User user) {
+        return expRepo.getExpenses(user.getId());
     }
 
     public void addExpense(LocalDate transactionDate, double value, String category, String description, User user) {
@@ -71,17 +76,17 @@ public class FinanceService {
         }
     }
 
-    public List<Expense> getExpenses(User user) {
-        return expRepo.getExpenses(user.getId());
+    public Map<String, Double> getMonthlyReportByCategory(User user, int year, int month) {
+        YearMonth yearMonth = YearMonth.of(year, month);
+        LocalDate start = yearMonth.atDay(1);
+        LocalDate end = yearMonth.atEndOfMonth();
+        return expRepo.getMonthlyExpensesByCategory(user.getId(), start, end);
     }
 
-    public double getSumOfExpenses(User user) {
-        return getExpenses(user).stream()
-                .mapToDouble(Expense::getValue)
-                .sum();
-    }
-
-    public Expense getMaxExpense(User user) {
-        return getExpenses(user).stream().max(Comparator.comparingDouble(Expense::getValue)).orElse(null);
+    public double getMonthlyTotalValue(User user, int year, int month) {
+        YearMonth yearMonth = YearMonth.of(year, month);
+        LocalDate start = yearMonth.atDay(1);
+        LocalDate end = yearMonth.atEndOfMonth();
+        return expRepo.getMonthlySumOfExpenses(user.getId(), start, end);
     }
 }

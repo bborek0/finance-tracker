@@ -8,8 +8,9 @@ import org.slf4j.LoggerFactory;
 import service.AuthenticationService;
 import service.FinanceService;
 
-import java.util.List;
-import java.util.Scanner;
+import java.sql.Date;
+import java.time.*;
+import java.util.*;
 
 public class ConsoleUI {
     private static final Logger logger = LoggerFactory.getLogger(ConsoleUI.class);
@@ -46,9 +47,11 @@ public class ConsoleUI {
                 if (choice.equals("1")) {
                     currentUser = authService.login(username);
                     System.out.println("Welcome, " + currentUser.getUsername() + "!");
+                    logger.info("{} logged in",username);
                 } else {
                     authService.register(username);
                     System.out.println("Registered! Please log in.");
+                    logger.info("New user registered, username: {}", username);
                 }
             } catch (ServiceException e) {
                 System.out.println("Auth Error: " + e.getMessage());
@@ -62,17 +65,16 @@ public class ConsoleUI {
     private void mainMenu() {
         boolean running = true;
         while (running) {
-            System.out.println("\n--- Session: " + currentUser.getUsername() + " (ID: " + currentUser.getId() + ") ---");
-            System.out.println("1-List | 2-Max | 3-Sum | 4-Add | 5-Delete | 0-Exit");
+            System.out.println("\n--- Session: " + currentUser.getUsername() + "---");
+            System.out.println("1 - Show expenses\n2 - Add a new expense\n3 - Delete an expense\n4 - Generate report\n0 - Exit");
             String op = sc.nextLine();
 
             try {
                 switch (op) {
                     case "1" -> showExpenses();
-                    case "2" -> showMaxExpense();
-                    case "3" -> showSum();
-                    case "4" -> addExpense();
-                    case "5" -> deleteExpense();
+                    case "2" -> addExpense();
+                    case "3" -> deleteExpense();
+                    case "4" -> generateReport();
                     case "0" -> running = false;
                 }
             } catch (RepositoryException | ServiceException e) {
@@ -83,23 +85,95 @@ public class ConsoleUI {
 
     private void showExpenses() {
         List<Expense> list = financeService.getExpenses(currentUser);
-        if (list.isEmpty()) System.out.println("Empty.");
-        else list.forEach(System.out::println);
+        if (list.isEmpty()) {
+            System.out.println("List of expenses is empty. Add a new one!");
+            return;
+        }
+
+        System.out.printf("%-4s | %-10s | %-8s | %-12s | %s%n", "nr", "date", "value", "category", "description");
+        System.out.println("----------------------------------------------------------------------");
+
+        for (int i = 0; i < list.size(); i++) {
+            Expense expense = list.get(i);
+
+            System.out.printf("%-4d | %-10s | %-8.2f | %-12s | %s%n",
+                    (i + 1),
+                    expense.getTransactionDate(),
+                    expense.getValue(),
+                    expense.getCategory(),
+                    expense.getDescription()
+            );
+        }
     }
 
     private void deleteExpense() {
-        System.out.print("Enter ID of expense to delete: ");
-        String idStr = sc.nextLine();
-        // Tutaj zakladamy ze ID to String (lub UUID.fromString)
-        financeService.removeExpense(java.util.UUID.fromString(idStr), currentUser);
-        System.out.println("Deleted.");
+        showExpenses();
+        List<Expense> list = financeService.getExpenses(currentUser);
+        System.out.println("Enter the number of an expense, you want to delete: ");
+        int toDeleteIndex = sc.nextInt()-1;
+        sc.nextLine();
+
+        if (toDeleteIndex < 0 || toDeleteIndex >= list.size()) {
+            System.out.println("Invalid input.");
+            return;
+        }
+        financeService.removeExpense(UUID.fromString(list.get(toDeleteIndex).getId().toString()), currentUser);
+        System.out.println("Deleted successfully.");
     }
 
     private void addExpense() {
-        // Logika dodawania...
-        System.out.println("Added successfully.");
+        while(true) {
+            System.out.println("Enter the transaction day: ");
+            int day = sc.nextInt();
+            System.out.println("Enter the transaction month: ");
+            int month = sc.nextInt();
+            System.out.println("Enter the transaction year: ");
+            int year = sc.nextInt();
+
+            sc.nextLine();
+
+            LocalDate transactionDate;
+            try {
+                transactionDate = LocalDate.of(year, month, day);
+            } catch (DateTimeException e) {
+                System.out.println("Invalid date input. Try again.");
+                continue;
+            }
+
+            System.out.println("Enter the value: ");
+            double value = sc.nextDouble();
+            sc.nextLine();
+            System.out.println("Enter the category (max 20 letters): ");
+            String category = sc.nextLine();
+            System.out.println("Enter the description of expense (max 100 letters): ");
+            String description = sc.nextLine();
+
+            financeService.addExpense(transactionDate, value, category, description, currentUser);
+            break;
+        }
     }
 
-    private void showMaxExpense() { /* ... */ }
-    private void showSum() { /* ... */ }
+    private void generateReport() {
+        System.out.println("Enter the year: ");
+        int year = sc.nextInt();
+        System.out.println("Enter the month number: ");
+        int month = sc.nextInt();
+        sc.nextLine();
+
+        System.out.println("--- Monthly financial report for user " + currentUser.getUsername() + " in " + Month.of(month).name() + " " + year + " ---");
+        System.out.println("--------------------------------------------------");
+        System.out.println("Total expenses value: " + financeService.getMonthlyTotalValue(currentUser, year, month));
+
+        Map<String, Double> valuesByCategory = financeService.getMonthlyReportByCategory(currentUser, year, month);
+        System.out.println("-------------------------");
+        System.out.printf("%-12s | %s%n", "Category", "Value");
+        System.out.println("-------------------------");
+
+        for (Map.Entry<String, Double> entrySet: valuesByCategory.entrySet()) {
+            System.out.printf("%-12s | %-8.2f%n",
+                    entrySet.getKey(),
+                    entrySet.getValue()
+            );
+        }
+    }
 }
