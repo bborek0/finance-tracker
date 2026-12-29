@@ -1,16 +1,15 @@
 CREATE TABLE IF NOT EXISTS users (
     id VARCHAR(36) PRIMARY KEY,
     username VARCHAR(20) NOT NULL UNIQUE,
-    password VARCHAR(255) NOT NULL,
-    is_admin INT DEFAULT 0
+    password VARCHAR(60)
 );
 
 CREATE TABLE IF NOT EXISTS expenses (
     id VARCHAR(36) PRIMARY KEY,
-    value DOUBLE NOT NULL,
+    amount NUMERIC(12,2) NOT NULL,
     transaction_date DATE NOT NULL,
     category VARCHAR(20) NOT NULL,
     description VARCHAR(100),
-    user_id VARCHAR(36),
-    FOREIGN KEY (user_id) REFERENCES users(id)
+    user_id VARCHAR(36) NOT NULL,
+    CONSTRAINT fk_expenses_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );

@@ -13,7 +13,6 @@ import java.time.*;
 import java.util.*;
 
 public class ConsoleUI {
-    private static final Logger logger = LoggerFactory.getLogger(ConsoleUI.class);
     private final Scanner sc;
     private final AuthenticationService authService;
     private final FinanceService financeService;
@@ -47,11 +46,9 @@ public class ConsoleUI {
                 if (choice.equals("1")) {
                     currentUser = authService.login(username);
                     System.out.println("Welcome, " + currentUser.getUsername() + "!");
-                    logger.info("{} logged in",username);
                 } else {
                     authService.register(username);
                     System.out.println("Registered! Please log in.");
-                    logger.info("New user registered, username: {}", username);
                 }
             } catch (ServiceException e) {
                 System.out.println("Auth Error: " + e.getMessage());

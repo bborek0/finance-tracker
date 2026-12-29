@@ -7,7 +7,7 @@ import model.Expense;
 import model.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import repository.IExpRepo;
+import repository.ExpenseRepository;
 import exception.RepositoryException;
 
 import java.time.LocalDate;
@@ -18,9 +18,9 @@ import java.util.UUID;
 
 public class FinanceService {
     private static final Logger logger = LoggerFactory.getLogger(FinanceService.class);
-    private final IExpRepo expRepo;
+    private final ExpenseRepository expRepo;
 
-    public FinanceService(IExpRepo expRepo) {
+    public FinanceService(ExpenseRepository expRepo) {
         this.expRepo = expRepo;
     }
 
@@ -30,19 +30,15 @@ public class FinanceService {
 
     public void addExpense(LocalDate transactionDate, double value, String category, String description, User user) {
         if (value <= 0 || value >= Double.MAX_VALUE) {
-            logger.info("User '{}' tried to add expense with value: {} zł.",user.getUsername(),value);
             throw new InvalidExpenseException("The value of expense must be positive!");
         }
         if (category == null || category.isBlank() || category.length() > 20) {
-            logger.info("User '{}' attempted to use a category that is empty/too long.",user.getUsername());
             throw new InvalidExpenseException("The category length must be between 1 and 20 characters!");
         }
         if (description == null || description.isBlank() || description.length() > 100) {
-            logger.info("User '{}' attempted to use a description that is empty/too long.",user.getUsername());
             throw new InvalidExpenseException("The description length must be between 1 and 100 characters!");
         }
         if (transactionDate != null && transactionDate.isAfter(LocalDate.now())) {
-            logger.info("User '{}' attempted to use a date after today's date.",user.getUsername());
             throw new InvalidExpenseException("The transaction date cannot be from the future!");
         }
 
@@ -51,8 +47,6 @@ public class FinanceService {
                 : new Expense(transactionDate, value, category, description, user.getId());
 
         expRepo.saveExpense(user.getId(), newExp);
-
-        logger.info("User '{}' successfully added expense: {} zł.", user.getUsername(), value);
     }
 
     public void removeExpense(UUID expenseId, User user) {
@@ -62,7 +56,7 @@ public class FinanceService {
         Expense toRemove = expRepo.findById(expenseId).orElseThrow(() -> new ExpenseNotFoundException("Expense with ID: {} was not found."));
 
         if (!toRemove.getUserId().equals(user.getId())) {
-            logger.warn("User '{}' tried to delete an expense, that is not their's!",user.getUsername());
+            logger.warn("User '{}' tried to delete an expense, that is not their's!", user.getId());
             throw new ServiceSecurityException("You do not have permission to delete this expense.");
         }
         boolean removed = expRepo.deleteExpense(expenseId, user.getId());
@@ -70,9 +64,6 @@ public class FinanceService {
         if (!removed) {
             logger.error("Data inconsistency: Expense {} disappeared before deletion!", expenseId);
             throw new RepositoryException("Failed to delete an expense. Please try again later.");
-        }
-        else {
-            logger.info("User '{}' succesfully deleted an expense.",user.getUsername());
         }
     }
 
