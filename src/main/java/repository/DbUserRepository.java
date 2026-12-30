@@ -22,28 +22,6 @@ public class DbUserRepository implements UserRepository {
     }
 
     @Override
-    public Optional<User> findById(UUID userId) {
-        String sqlQuery = "SELECT id, username FROM users WHERE id = ?";
-
-        try (Connection con = dataSource.getConnection();
-                PreparedStatement pst = con.prepareStatement(sqlQuery)) {
-            pst.setString(1, userId.toString());
-
-            try (ResultSet rs = pst.executeQuery()) {
-                if (rs.next()) {
-                    String username = rs.getString("username");
-
-                    return Optional.of(new User(username, userId));
-                }
-            }
-        } catch (SQLException e) {
-            logger.error("SQL error during fetch operation: {}", e.getMessage(), e);
-            throw new RepositoryException("Database error: unable to retrieve data");
-        }
-        return Optional.empty();
-    }
-
-    @Override
     public void saveUser(User user) {
         String sqlQuery = "INSERT INTO users (id, username) VALUES(?,?)";
 
@@ -53,10 +31,9 @@ public class DbUserRepository implements UserRepository {
             pst.setString(2, user.getUsername());
 
             pst.executeUpdate();
-            logger.debug("Successfully inserted user {} into database", user.getId());
         } catch (SQLException e) {
-            logger.error("SQL error during database modification: {}", e.getMessage(), e);
-            throw new RepositoryException("Database error: unable to modify data");
+            logger.error("Database error while saving user", e);
+            throw new RepositoryException("Database error, please try again.", e);
         }
     }
 
@@ -75,8 +52,8 @@ public class DbUserRepository implements UserRepository {
                 }
             }
         } catch (SQLException e) {
-            logger.error("SQL error during fetch operation: {}", e.getMessage(), e);
-            throw new RepositoryException("Database error: unable to retrieve data");
+            logger.error("Database error while finding user", e);
+            throw new RepositoryException("Database error, please try again.", e);
         }
         return Optional.empty();
     }

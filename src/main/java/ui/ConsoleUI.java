@@ -3,12 +3,9 @@ package ui;
 import exception.*;
 import model.Expense;
 import model.User;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import service.AuthenticationService;
 import service.FinanceService;
 
-import java.sql.Date;
 import java.time.*;
 import java.util.*;
 

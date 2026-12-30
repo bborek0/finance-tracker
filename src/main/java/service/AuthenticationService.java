@@ -16,7 +16,7 @@ public class AuthenticationService {
     }
 
     public User login(String username) {
-        User currentUser = userRepo.findByUsername(username).orElseThrow(() -> new UserNotFoundException("Login failed: User not found."));
+        User currentUser = userRepo.findByUsername(username).orElseThrow(() -> new UserNotFoundException("User not found."));
         logger.info("User {} successfully authenticated.", currentUser.getId());
         return currentUser;
     }

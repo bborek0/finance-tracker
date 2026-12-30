@@ -41,8 +41,8 @@ public class DbExpenseRepository implements ExpenseRepository {
 
             pst.executeUpdate();
         } catch (SQLException e) {
-            logger.error("SQL error during database modification: {}", e.getMessage(), e);
-            throw new RepositoryException("Database error: unable to modify data");
+            logger.error("Database error while saving expense", e);
+            throw new RepositoryException("Database error, please try again.", e);
         }
     }
 
@@ -52,50 +52,17 @@ public class DbExpenseRepository implements ExpenseRepository {
 
         try (Connection con = dataSource.getConnection();
                 PreparedStatement pst = con.prepareStatement(sqlQuery)) {
-
             pst.setString(1, expId.toString());
             pst.setString(2, userId.toString());
 
-            int count = pst.executeUpdate();
-
-            if (count == 1) {
-                return true;
-            } else {
-                return false;
-            }
+            return pst.executeUpdate() == 1;
         } catch (SQLException e) {
-            logger.error("SQL error during database modification: {}", e.getMessage(), e);
-            throw new RepositoryException("Database error: unable to modify data");
+            logger.error("Database error while deleting expense", e);
+            throw new RepositoryException("Database error, please try again.", e);
         }
     }
 
     @Override
-    public Optional<Expense> findById(UUID expId) {
-        String sqlQuery = "SELECT * FROM expenses WHERE id = ?";
-
-        try (Connection con = dataSource.getConnection();
-                PreparedStatement pst = con.prepareStatement(sqlQuery)) {
-
-            pst.setString(1, expId.toString());
-
-            try (ResultSet rs = pst.executeQuery()) {
-                if (rs.next()) {
-                    LocalDate transactionDate = rs.getDate("transaction_date").toLocalDate();
-                    double value = rs.getDouble("amount");
-                    String category = rs.getString("category");
-                    String description = rs.getString("description");
-                    UUID rowUserId = UUID.fromString(rs.getString("user_id"));
-
-                    return Optional.of(new Expense(expId, transactionDate, value, category, description, rowUserId));
-                }
-            }
-        } catch (SQLException e) {
-            logger.error("SQL error during fetch operation: {}", e.getMessage(), e);
-            throw new RepositoryException("Database error: unable to retrieve data");
-        }
-        return Optional.empty();
-    }
-
     public Map<String, Double> getMonthlyExpensesByCategory(UUID userId, LocalDate startOfMonth, LocalDate endOfMonth) {
         String sqlQuery = "SELECT category, SUM(amount) AS total_value FROM expenses " +
                 "WHERE user_id = ? AND transaction_date BETWEEN ? AND ? " +
@@ -116,8 +83,8 @@ public class DbExpenseRepository implements ExpenseRepository {
                 }
             }
         } catch (SQLException e) {
-            logger.error("SQL error during fetch operation: {}", e.getMessage(), e);
-            throw new RepositoryException("Database error: unable to retrieve data");
+            logger.error("Database error while loading monthly report (by category)", e);
+            throw new RepositoryException("Database error, please try again.", e);
         }
         return report;
     }
@@ -139,8 +106,8 @@ public class DbExpenseRepository implements ExpenseRepository {
                 }
             }
         } catch (SQLException e) {
-            logger.error("SQL error during fetch operation: {}", e.getMessage(), e);
-            throw new RepositoryException("Database error: unable to retrieve data");
+            logger.error("Database error while loading monthly report (sum)", e);
+            throw new RepositoryException("Database error, please try again.", e);
         }
         return 0.0;
     }
@@ -169,8 +136,8 @@ public class DbExpenseRepository implements ExpenseRepository {
                 return expenses;
             }
         } catch (SQLException e) {
-            logger.error("SQL error during fetch operation: {}", e.getMessage(), e);
-            throw new RepositoryException("Database error: unable to retrieve data");
+            logger.error("Database error while loading expenses", e);
+            throw new RepositoryException("Database error, please try again.", e);
         }
     }
 }

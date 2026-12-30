@@ -2,13 +2,11 @@ package service;
 
 import exception.ExpenseNotFoundException;
 import exception.InvalidExpenseException;
-import exception.ServiceSecurityException;
 import model.Expense;
 import model.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import repository.ExpenseRepository;
-import exception.RepositoryException;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -30,16 +28,16 @@ public class FinanceService {
 
     public void addExpense(LocalDate transactionDate, double value, String category, String description, User user) {
         if (value <= 0 || value >= Double.MAX_VALUE) {
-            throw new InvalidExpenseException("The value of expense must be positive!");
+            throw new InvalidExpenseException("Expense value must be greater than 0.");
         }
         if (category == null || category.isBlank() || category.length() > 20) {
-            throw new InvalidExpenseException("The category length must be between 1 and 20 characters!");
+            throw new InvalidExpenseException("Category must be between 1 and 20 characters.");
         }
         if (description == null || description.isBlank() || description.length() > 100) {
-            throw new InvalidExpenseException("The description length must be between 1 and 100 characters!");
+            throw new InvalidExpenseException("Description must be between 1 and 100 characters.");
         }
         if (transactionDate != null && transactionDate.isAfter(LocalDate.now())) {
-            throw new InvalidExpenseException("The transaction date cannot be from the future!");
+            throw new InvalidExpenseException("Transaction date cannot be in the future.");
         }
 
         Expense newExp = (transactionDate == null)
@@ -51,19 +49,12 @@ public class FinanceService {
 
     public void removeExpense(UUID expenseId, User user) {
         if (expenseId == null) {
-            return;
+            throw new InvalidExpenseException("Expense ID must not be null.");
         }
-        Expense toRemove = expRepo.findById(expenseId).orElseThrow(() -> new ExpenseNotFoundException("Expense with ID: {} was not found."));
 
-        if (!toRemove.getUserId().equals(user.getId())) {
-            logger.warn("User '{}' tried to delete an expense, that is not their's!", user.getId());
-            throw new ServiceSecurityException("You do not have permission to delete this expense.");
-        }
-        boolean removed = expRepo.deleteExpense(expenseId, user.getId());
-
-        if (!removed) {
-            logger.error("Data inconsistency: Expense {} disappeared before deletion!", expenseId);
-            throw new RepositoryException("Failed to delete an expense. Please try again later.");
+        if (!expRepo.deleteExpense(expenseId, user.getId())) {
+            logger.warn("User '{}' failed to delete expense {} - not found or not owned.", user.getId(), expenseId);
+            throw new ExpenseNotFoundException("Expense not found.");
         }
     }
 
