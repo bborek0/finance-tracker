@@ -2,8 +2,7 @@ package service;
 
 import exception.ExpenseNotFoundException;
 import exception.InvalidExpenseException;
-import model.Expense;
-import model.User;
+import model.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import repository.ExpenseRepository;
@@ -26,12 +25,12 @@ public class FinanceService {
         return expRepo.getExpenses(user.getId());
     }
 
-    public void addExpense(LocalDate transactionDate, double value, String category, String description, User user) {
-        if (value <= 0 || value >= Double.MAX_VALUE) {
+    public void addExpense(LocalDate transactionDate, double value, Category category, String description, User user) {
+        if (value <= 0) {
             throw new InvalidExpenseException("Expense value must be greater than 0.");
         }
-        if (category == null || category.isBlank() || category.length() > 20) {
-            throw new InvalidExpenseException("Category must be between 1 and 20 characters.");
+        if (category == null) {
+            throw new InvalidExpenseException("Category must be selected.");
         }
         if (description == null || description.isBlank() || description.length() > 100) {
             throw new InvalidExpenseException("Description must be between 1 and 100 characters.");
@@ -40,11 +39,7 @@ public class FinanceService {
             throw new InvalidExpenseException("Transaction date cannot be in the future.");
         }
 
-        Expense newExp = (transactionDate == null)
-                ? new Expense(value, category, description, user.getId())
-                : new Expense(transactionDate, value, category, description, user.getId());
-
-        expRepo.saveExpense(user.getId(), newExp);
+        expRepo.saveExpense(user.getId(), Expense.create(transactionDate, value, category, description));
     }
 
     public void removeExpense(UUID expenseId, User user) {
@@ -58,7 +53,7 @@ public class FinanceService {
         }
     }
 
-    public Map<String, Double> getMonthlyReportByCategory(User user, int year, int month) {
+    public Map<Category, Double> getMonthlyReportByCategory(User user, int year, int month) {
         YearMonth yearMonth = YearMonth.of(year, month);
         LocalDate start = yearMonth.atDay(1);
         LocalDate end = yearMonth.atEndOfMonth();

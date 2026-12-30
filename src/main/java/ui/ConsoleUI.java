@@ -1,6 +1,7 @@
 package ui;
 
 import exception.*;
+import model.Category;
 import model.Expense;
 import model.User;
 import service.AuthenticationService;
@@ -80,7 +81,7 @@ public class ConsoleUI {
     private void showExpenses() {
         List<Expense> list = financeService.getExpenses(currentUser);
         if (list.isEmpty()) {
-            System.out.println("List of expenses is empty. Add a new one!");
+            System.out.println("List of expenses is empty.");
             return;
         }
 
@@ -137,13 +138,31 @@ public class ConsoleUI {
             System.out.println("Enter the value: ");
             double value = sc.nextDouble();
             sc.nextLine();
-            System.out.println("Enter the category (max 20 letters): ");
-            String category = sc.nextLine();
+            Category category = chooseCategory();
             System.out.println("Enter the description of expense (max 100 letters): ");
             String description = sc.nextLine();
 
             financeService.addExpense(transactionDate, value, category, description, currentUser);
             break;
+        }
+    }
+
+    private Category chooseCategory() {
+        Category[] categories = Category.values();
+
+        while (true) {
+            System.out.println("Choose a category:");
+            for (int i = 0; i < categories.length; i++) {
+                System.out.println((i + 1) + " - " + categories[i]);
+            }
+
+            int choice = sc.nextInt();
+            sc.nextLine();
+            if (choice >= 1 && choice <= categories.length) {
+                return categories[choice - 1];
+            }
+
+            System.out.println("Invalid choice.");
         }
     }
 
@@ -158,16 +177,13 @@ public class ConsoleUI {
         System.out.println("--------------------------------------------------");
         System.out.println("Total expenses value: " + financeService.getMonthlyTotalValue(currentUser, year, month));
 
-        Map<String, Double> valuesByCategory = financeService.getMonthlyReportByCategory(currentUser, year, month);
+        Map<Category, Double> valuesByCategory = financeService.getMonthlyReportByCategory(currentUser, year, month);
         System.out.println("-------------------------");
         System.out.printf("%-12s | %s%n", "Category", "Value");
         System.out.println("-------------------------");
 
-        for (Map.Entry<String, Double> entrySet: valuesByCategory.entrySet()) {
-            System.out.printf("%-12s | %-8.2f%n",
-                    entrySet.getKey(),
-                    entrySet.getValue()
-            );
+        for (Map.Entry<Category, Double> entrySet: valuesByCategory.entrySet()) {
+            System.out.printf("%-12s | %-8.2f%n", entrySet.getKey(), entrySet.getValue());
         }
     }
 }

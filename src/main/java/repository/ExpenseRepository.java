@@ -1,5 +1,6 @@
 package repository;
 
+import model.Category;
 import model.Expense;
 
 import java.time.LocalDate;
@@ -11,6 +12,6 @@ public interface ExpenseRepository {
     List<Expense> getExpenses(UUID userId);
     void saveExpense(UUID userId, Expense expense);
     boolean deleteExpense(UUID expId, UUID userId);
-    Map<String, Double> getMonthlyExpensesByCategory(UUID userId, LocalDate startOfMonth, LocalDate endOfMonth);
+    Map<Category, Double> getMonthlyExpensesByCategory(UUID userId, LocalDate startOfMonth, LocalDate endOfMonth);
     double getMonthlySumOfExpenses(UUID userId, LocalDate startOfMonth, LocalDate endOfMonth);
 }

@@ -4,78 +4,42 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 public class Expense {
-
     private final UUID id;
-    private UUID userId;
-    private LocalDate transactionDate;
-    private double value;
-    private String category;
-    private String description;
+    private final LocalDate transactionDate;
+    private final double value;
+    private final Category category;
+    private final String description;
 
-    public Expense(LocalDate transactionDate, double value, String category, String description, UUID userId) {
-        this.transactionDate = transactionDate;
-        this.value = value;
-        this.category = category;
-        this.description = description;
-        this.userId = userId;
-        id = UUID.randomUUID();
-    }
-
-    public Expense(UUID id, LocalDate transactionDate, double value, String category, String description, UUID userId) {
-        this.transactionDate = transactionDate;
-        this.value = value;
-        this.category = category;
-        this.description = description;
-        this.userId = userId;
+    private Expense(UUID id, LocalDate transactionDate, double value, Category category, String description) {
         this.id = id;
-    }
-
-    public Expense(double value, String category, String description, UUID userId) {
-        transactionDate = LocalDate.now();
+        this.transactionDate = transactionDate;
         this.value = value;
         this.category = category;
         this.description = description;
-        this.userId = userId;
-        id = UUID.randomUUID();
+    }
+
+    public static Expense create(LocalDate transactionDate, double value, Category category, String description) {
+        LocalDate date = (transactionDate != null) ? transactionDate : LocalDate.now();
+        return new Expense(UUID.randomUUID(), date, value, category, description);
+    }
+
+    public static Expense fromDatabase(UUID id, LocalDate transactionDate, double value, Category category, String description) {
+        return new Expense(id, transactionDate, value, category, description);
     }
 
     public LocalDate getTransactionDate() {
         return transactionDate;
     }
-
-    public void setTransactionDate(LocalDate transactionDate) {
-        this.transactionDate = transactionDate;
-    }
-
     public double getValue() {
         return value;
     }
-
-    public void setValue(double value) {
-        this.value = value;
-    }
-
-    public String getCategory() {
+    public Category getCategory() {
         return category;
     }
-
-    public void setCategory(String category) {
-        this.category = category;
-    }
-
     public String getDescription() {
         return description;
     }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
     public UUID getId() {
         return id;
-    }
-
-    public UUID getUserId() {
-        return userId;
     }
 }

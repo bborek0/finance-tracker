@@ -1,6 +1,7 @@
 package repository;
 
 import exception.RepositoryException;
+import model.Category;
 import model.Expense;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,7 +36,7 @@ public class DbExpenseRepository implements ExpenseRepository {
             pst.setString(1, expense.getId().toString());
             pst.setDate(2, Date.valueOf(expense.getTransactionDate()));
             pst.setDouble(3, expense.getValue());
-            pst.setString(4, expense.getCategory());
+            pst.setString(4, expense.getCategory().name());
             pst.setString(5, expense.getDescription());
             pst.setString(6, userId.toString());
 
@@ -63,13 +64,13 @@ public class DbExpenseRepository implements ExpenseRepository {
     }
 
     @Override
-    public Map<String, Double> getMonthlyExpensesByCategory(UUID userId, LocalDate startOfMonth, LocalDate endOfMonth) {
+    public Map<Category, Double> getMonthlyExpensesByCategory(UUID userId, LocalDate startOfMonth, LocalDate endOfMonth) {
         String sqlQuery = "SELECT category, SUM(amount) AS total_value FROM expenses " +
                 "WHERE user_id = ? AND transaction_date BETWEEN ? AND ? " +
                 "GROUP BY category " +
                 "ORDER BY total_value DESC";
 
-        Map<String, Double> report = new LinkedHashMap<>();
+        Map<Category, Double> report = new LinkedHashMap<>();
 
         try (Connection con = dataSource.getConnection();
                 PreparedStatement pst = con.prepareStatement(sqlQuery)) {
@@ -79,7 +80,7 @@ public class DbExpenseRepository implements ExpenseRepository {
 
             try (ResultSet rs = pst.executeQuery()) {
                 while (rs.next()) {
-                    report.put(rs.getString("category"), rs.getDouble(2));
+                    report.put(parseCategory(rs.getString("category")), rs.getDouble("total_value"));
                 }
             }
         } catch (SQLException e) {
@@ -113,7 +114,7 @@ public class DbExpenseRepository implements ExpenseRepository {
     }
 
     private List<Expense> loadExpenses(UUID userId) {
-        String sqlQuery = "SELECT * FROM expenses WHERE user_id = ?";
+        String sqlQuery = "SELECT id, transaction_date, amount, category, description FROM expenses WHERE user_id = ?";
 
         try (Connection con = dataSource.getConnection();
                 PreparedStatement pst = con.prepareStatement(sqlQuery)) {
@@ -126,11 +127,10 @@ public class DbExpenseRepository implements ExpenseRepository {
                     UUID id = UUID.fromString(rs.getString("id"));
                     LocalDate transactionDate = rs.getDate("transaction_date").toLocalDate();
                     double value = rs.getDouble("amount");
-                    String category = rs.getString("category");
+                    Category category = parseCategory(rs.getString("category"));
                     String description = rs.getString("description");
-                    UUID rowUserId = UUID.fromString(rs.getString("user_id"));
 
-                    Expense exp = new Expense(id, transactionDate, value, category, description, rowUserId);
+                    Expense exp = Expense.fromDatabase(id, transactionDate, value, category, description);
                     expenses.add(exp);
                 }
                 return expenses;
@@ -138,6 +138,15 @@ public class DbExpenseRepository implements ExpenseRepository {
         } catch (SQLException e) {
             logger.error("Database error while loading expenses", e);
             throw new RepositoryException("Database error, please try again.", e);
+        }
+    }
+
+    private Category parseCategory(String value) {
+        try {
+            return Category.valueOf(value);
+        } catch (IllegalArgumentException | NullPointerException e) {
+            logger.warn("Unknown category '{}' in database, returning OTHER", value);
+            return Category.OTHER;
         }
     }
 }
