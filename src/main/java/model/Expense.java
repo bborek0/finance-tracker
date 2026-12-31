@@ -19,8 +19,7 @@ public class Expense {
     }
 
     public static Expense create(LocalDate transactionDate, double value, Category category, String description) {
-        LocalDate date = (transactionDate != null) ? transactionDate : LocalDate.now();
-        return new Expense(UUID.randomUUID(), date, value, category, description);
+        return new Expense(UUID.randomUUID(), transactionDate, value, category, description);
     }
 
     public static Expense fromDatabase(UUID id, LocalDate transactionDate, double value, Category category, String description) {

@@ -2,8 +2,6 @@ package repository;
 
 import exception.RepositoryException;
 import model.User;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
@@ -14,7 +12,6 @@ import java.util.Optional;
 import java.util.UUID;
 
 public class DbUserRepository implements UserRepository {
-    private static final Logger logger = LoggerFactory.getLogger(DbUserRepository.class);
     private final DataSource dataSource;
 
     public DbUserRepository(DataSource source) {
@@ -33,7 +30,6 @@ public class DbUserRepository implements UserRepository {
 
             pst.executeUpdate();
         } catch (SQLException e) {
-            logger.error("Database error while saving user", e);
             throw new RepositoryException("Database error, please try again.", e);
         }
     }
@@ -56,7 +52,6 @@ public class DbUserRepository implements UserRepository {
                 }
             }
         } catch (SQLException e) {
-            logger.error("Database error while finding user", e);
             throw new RepositoryException("Database error, please try again.", e);
         }
         return Optional.empty();

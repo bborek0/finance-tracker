@@ -42,7 +42,6 @@ public class DbExpenseRepository implements ExpenseRepository {
 
             pst.executeUpdate();
         } catch (SQLException e) {
-            logger.error("Database error while saving expense", e);
             throw new RepositoryException("Database error, please try again.", e);
         }
     }
@@ -58,7 +57,6 @@ public class DbExpenseRepository implements ExpenseRepository {
 
             return pst.executeUpdate() == 1;
         } catch (SQLException e) {
-            logger.error("Database error while deleting expense", e);
             throw new RepositoryException("Database error, please try again.", e);
         }
     }
@@ -84,7 +82,6 @@ public class DbExpenseRepository implements ExpenseRepository {
                 }
             }
         } catch (SQLException e) {
-            logger.error("Database error while loading monthly report (by category)", e);
             throw new RepositoryException("Database error, please try again.", e);
         }
         return report;
@@ -107,7 +104,6 @@ public class DbExpenseRepository implements ExpenseRepository {
                 }
             }
         } catch (SQLException e) {
-            logger.error("Database error while loading monthly report (sum)", e);
             throw new RepositoryException("Database error, please try again.", e);
         }
         return 0.0;
@@ -136,7 +132,6 @@ public class DbExpenseRepository implements ExpenseRepository {
                 return expenses;
             }
         } catch (SQLException e) {
-            logger.error("Database error while loading expenses", e);
             throw new RepositoryException("Database error, please try again.", e);
         }
     }

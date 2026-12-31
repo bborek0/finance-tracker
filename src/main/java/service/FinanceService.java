@@ -16,6 +16,8 @@ import java.util.UUID;
 public class FinanceService {
     private static final Logger logger = LoggerFactory.getLogger(FinanceService.class);
     private final ExpenseRepository expRepo;
+    public static final double EXPENSE_MAX_VALUE = 9999999999.99;
+    public static final LocalDate EXPENSE_EARLIEST_DATE = LocalDate.of(2000, 1, 1);
 
     public FinanceService(ExpenseRepository expRepo) {
         this.expRepo = expRepo;
@@ -26,8 +28,8 @@ public class FinanceService {
     }
 
     public void addExpense(LocalDate transactionDate, double value, Category category, String description, User user) {
-        if (value <= 0) {
-            throw new InvalidExpenseDataException("Expense value must be greater than 0.");
+        if (value <= 0 || value > EXPENSE_MAX_VALUE) {
+            throw new InvalidExpenseDataException("Expense value must be between 0 and " + EXPENSE_MAX_VALUE);
         }
         if (category == null) {
             throw new InvalidExpenseDataException("Category must be selected.");
@@ -35,8 +37,8 @@ public class FinanceService {
         if (description == null || description.isBlank() || description.length() > 100) {
             throw new InvalidExpenseDataException("Description must be between 1 and 100 characters.");
         }
-        if (transactionDate != null && transactionDate.isAfter(LocalDate.now())) {
-            throw new InvalidExpenseDataException("Transaction date cannot be in the future.");
+        if (transactionDate == null || transactionDate.isAfter(LocalDate.now()) || transactionDate.isBefore(EXPENSE_EARLIEST_DATE)) {
+            throw new InvalidExpenseDataException("Date must be between " + EXPENSE_EARLIEST_DATE + " and " + LocalDate.now());
         }
 
         expRepo.saveExpense(user.getId(), Expense.create(transactionDate, value, category, description));
