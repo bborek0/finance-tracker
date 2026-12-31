@@ -3,27 +3,30 @@ import java.util.UUID;
 
 public class User {
     private final UUID id;
-    private String username;
+    private final String username;
+    private final String passwordHash;
 
-    public User(String login) {
-        this.username = login;
-        id = UUID.randomUUID();
+    private User(UUID id, String username, String passwordHash) {
+        this.username = username;
+        this.id = id;
+        this.passwordHash = passwordHash;
     }
 
-    public User(String login, UUID id) {
-        this.username = login;
-        this.id = id;
+    public static User create(String username, String passwordHash) {
+        return new User(UUID.randomUUID(), username, passwordHash);
+    }
+
+    public static User fromDatabase(UUID id, String username, String passwordHash) {
+        return new User(id, username, passwordHash);
     }
 
     public String getUsername() {
         return username;
     }
-
-    public void setUsername(String username) {
-        this.username = username;
-    }
-
     public UUID getId() {
         return id;
+    }
+    public String getPasswordHash() {
+        return passwordHash;
     }
 }

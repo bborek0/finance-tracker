@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS users (
     id VARCHAR(36) PRIMARY KEY,
     username VARCHAR(20) NOT NULL UNIQUE,
-    password VARCHAR(60)
+    password_hash VARCHAR(60) NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS expenses (

@@ -23,12 +23,13 @@ public class DbUserRepository implements UserRepository {
 
     @Override
     public void saveUser(User user) {
-        String sqlQuery = "INSERT INTO users (id, username) VALUES(?,?)";
+        String sqlQuery = "INSERT INTO users (id, username, password_hash) VALUES(?,?,?)";
 
         try (Connection con = dataSource.getConnection();
                 PreparedStatement pst = con.prepareStatement(sqlQuery)) {
             pst.setString(1, user.getId().toString());
             pst.setString(2, user.getUsername());
+            pst.setString(3, user.getPasswordHash());
 
             pst.executeUpdate();
         } catch (SQLException e) {
@@ -39,7 +40,7 @@ public class DbUserRepository implements UserRepository {
 
     @Override
     public Optional<User> findByUsername(String username) {
-        String sqlQuery = "SELECT id, username FROM users WHERE username = ?";
+        String sqlQuery = "SELECT id, username, password_hash FROM users WHERE username = ?";
 
         try (Connection con = dataSource.getConnection();
                 PreparedStatement pst = con.prepareStatement(sqlQuery)) {
@@ -48,7 +49,10 @@ public class DbUserRepository implements UserRepository {
 
             try (ResultSet rs = pst.executeQuery()) {
                 if (rs.next()) {
-                    return Optional.of(new User(username, UUID.fromString(rs.getString("id"))));
+                    return Optional.of(User.fromDatabase(
+                            UUID.fromString(rs.getString("id")),
+                            rs.getString("username"),
+                            rs.getString("password_hash")));
                 }
             }
         } catch (SQLException e) {

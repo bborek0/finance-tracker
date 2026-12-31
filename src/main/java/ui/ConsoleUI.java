@@ -39,13 +39,14 @@ public class ConsoleUI {
 
             System.out.print("Enter username: ");
             String username = sc.nextLine();
-
+            System.out.print("Enter password: ");
+            String password = sc.nextLine();
             try {
                 if (choice.equals("1")) {
-                    currentUser = authService.login(username);
+                    currentUser = authService.login(username, password);
                     System.out.println("Welcome, " + currentUser.getUsername() + "!");
                 } else {
-                    authService.register(username);
+                    authService.register(username, password);
                     System.out.println("Registered! Please log in.");
                 }
             } catch (ServiceException e) {

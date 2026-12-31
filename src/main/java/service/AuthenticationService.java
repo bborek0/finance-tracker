@@ -1,8 +1,10 @@
 package service;
 
+import exception.InvalidUserDataException;
 import exception.UserAlreadyExistsException;
-import exception.UserNotFoundException;
+import exception.InvalidCredentialsException;
 import model.User;
+import org.mindrot.jbcrypt.BCrypt;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import repository.UserRepository;
@@ -15,19 +17,33 @@ public class AuthenticationService {
         this.userRepo = userRepo;
     }
 
-    public User login(String username) {
-        User currentUser = userRepo.findByUsername(username).orElseThrow(() -> new UserNotFoundException("User not found."));
+    public User login(String username, String password) {
+        User currentUser = userRepo.findByUsername(username).orElseThrow(
+                () -> new InvalidCredentialsException("Invalid credentials, try again."));
+
+        if (!BCrypt.checkpw(password, currentUser.getPasswordHash())) {
+            throw new InvalidCredentialsException("Invalid credentials, try again.");
+        }
+
         logger.info("User {} successfully authenticated.", currentUser.getId());
         return currentUser;
     }
 
-    public void register(String username) {
+    public void register(String username, String password) {
+        if (username == null || username.length() < 3 || username.length() > 20) {
+            throw new InvalidUserDataException("Username must be between 3 and 20 characters.");
+        }
+        if (password == null || password.length() < 8 || password.length() > 32) {
+            throw new InvalidUserDataException("Password must be between 8 and 32 characters.");
+        }
         if (userRepo.findByUsername(username).isPresent()) {
-            throw new UserAlreadyExistsException("Username: " + username + " is already taken.");
+            throw new UserAlreadyExistsException("Username is already taken.");
         }
 
-        User newUser = new User(username);
+        String passwordHash = BCrypt.hashpw(password, BCrypt.gensalt());
+        User newUser = User.create(username, passwordHash);
         userRepo.saveUser(newUser);
-        logger.info("Successfully registered new user: {}", newUser.getId());
+
+        logger.info("Successfully registered new user {}", newUser.getId());
     }
 }

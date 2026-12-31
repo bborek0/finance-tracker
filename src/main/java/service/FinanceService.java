@@ -1,7 +1,7 @@
 package service;
 
 import exception.ExpenseNotFoundException;
-import exception.InvalidExpenseException;
+import exception.InvalidExpenseDataException;
 import model.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,16 +27,16 @@ public class FinanceService {
 
     public void addExpense(LocalDate transactionDate, double value, Category category, String description, User user) {
         if (value <= 0) {
-            throw new InvalidExpenseException("Expense value must be greater than 0.");
+            throw new InvalidExpenseDataException("Expense value must be greater than 0.");
         }
         if (category == null) {
-            throw new InvalidExpenseException("Category must be selected.");
+            throw new InvalidExpenseDataException("Category must be selected.");
         }
         if (description == null || description.isBlank() || description.length() > 100) {
-            throw new InvalidExpenseException("Description must be between 1 and 100 characters.");
+            throw new InvalidExpenseDataException("Description must be between 1 and 100 characters.");
         }
         if (transactionDate != null && transactionDate.isAfter(LocalDate.now())) {
-            throw new InvalidExpenseException("Transaction date cannot be in the future.");
+            throw new InvalidExpenseDataException("Transaction date cannot be in the future.");
         }
 
         expRepo.saveExpense(user.getId(), Expense.create(transactionDate, value, category, description));
@@ -44,7 +44,7 @@ public class FinanceService {
 
     public void removeExpense(UUID expenseId, User user) {
         if (expenseId == null) {
-            throw new InvalidExpenseException("Expense ID must not be null.");
+            throw new InvalidExpenseDataException("Expense ID must not be null.");
         }
 
         if (!expRepo.deleteExpense(expenseId, user.getId())) {
